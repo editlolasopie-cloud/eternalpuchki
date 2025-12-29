@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Puchki • Cosmic Love Gallery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&family=Dancing+Script:wght@500;600&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-bg: #0a0a0f;
+            --card-bg: rgba(21, 21, 30, 0.7);
+            --accent-gold: #d4b483;
+            --soft-beige: #f5f0e6;
+            --off-white: #fafafa;
+            --transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            --ink-color: #e8d9b5;
+            --video-bg: rgba(0, 0, 0, 0.95);
+            --video-scale-contain: 0.85;
+            --video-scale-expand: 0.95;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--off-white);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Canvas Background */
+        #starCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: linear-gradient(to bottom, #0c0c14 0%, #0a0a0f 100%);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, transparent 0%, rgba(10, 10, 15, 0.3) 70%, rgba(10, 10, 15, 0.6) 100%);
+            pointer-events: none;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(212, 180, 131, 0.1);
+            padding: 1.3rem 0;
+            transition: var(--transition);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 3rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: var(--soft-beige);
+            text-decoration: none;
+            font-weight: 300;
+            font-size: 0.9rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 0.5rem 0;
+            position: relative;
+            transition: var(--transition);
+            font-family: 'Cormorant Garamond', serif;
+            opacity: 0.8;
+        }
+
+        .nav-menu a::before {
+            content: '✦';
+            position: absolute;
+            left: -1.5rem;
+            top: 50%;
+            transform: translateY(-50%) scale(0);
+            color: var(--accent-gold);
+            font-size: 0.7rem;
+            transition: var(--transition);
+        }
+
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+            transition: var(--transition);
+        }
+
+        .nav-menu a:hover {
+            color: var(--accent-gold);
+            opacity: 1;
+        }
+
+        .nav-menu a:hover::before {
+            transform: translateY(-50%) scale(1);
+        }
+
+        .nav-menu a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 16rem 2rem 10rem;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem;
+            font-weight: 400;
+            margin-bottom: 1.8rem;
+            color: var(--soft-beige);
+            letter-spacing: -1.5px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+            text-shadow: 0 0 20px rgba(212, 180, 131, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--soft-beige);
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        .hero span {
+            display: inline-block;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: var(--accent-gold);
+            margin-top: 2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards;
+        }
+
+        /* Video Sections */
+        .video-section {
+            max-width: 900px;
+            margin: 0 auto 12rem;
+            padding: 0 2rem;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .video-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .video-card {
+            background: var(--card-bg);
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 
+                0 30px 60px -12px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(212, 180, 131, 0.05),
+                inset 0 0 40px rgba(212, 180, 131, 0.03);
+            border: 1px solid rgba(212, 180, 131, 0.1);
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .video-card:hover {
+            border-color: rgba(212, 180, 131, 0.3);
+            transform: translateY(-12px) scale(1.005);
+            box-shadow: 
+                0 40px 80px -16px rgba(0, 0, 0, 0.7),
+                0 0 0 1px rgba(212, 180, 131, 0.1),
+                inset 0 0 60px rgba(212, 180, 131, 0.05);
+        }
+
+        .video-trigger {
+            text-align: center;
+            padding: 3.5rem 2rem 2.5rem;
+            cursor: pointer;
+            color: var(--accent-gold);
+            font-size: 1.4rem;
+            transition: var(--transition);
+            position: relative;
+            font-family: 'Dancing Script', cursive;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(212, 180, 131, 0.3);
+        }
+
+        .video-trigger:hover {
+            letter-spacing: 1.5px;
+            transform: scale(1.03);
+        }
+
+        .video-trigger::after {
+            content: '✦';
+            position: absolute;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.2rem;
+            color: var(--accent-gold);
+            opacity: 0.6;
+            animation: pulse 3s infinite;
+        }
+
+        /* Video Container */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            overflow: hidden;
+            background: var(--video-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, transparent 0%, rgba(0, 0, 0, 0.6) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .video-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(var(--video-scale-contain));
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 2;
+        }
+
+        .video-container.expand {
+            transform: translate(-50%, -50%) scale(var(--video-scale-expand));
+        }
+
+        .video-container video {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            opacity: 0;
+            transition: opacity 1s ease;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .video-container video.playing {
+            opacity: 1;
+        }
+
+        /* Video Controls */
+        .video-controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10;
+            display: flex;
+            gap: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .video-wrapper:hover .video-controls {
+            opacity: 1;
+        }
+
+        .view-mode-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(10, 10, 15, 0.85);
+            border: 1px solid rgba(212, 180, 131, 0.3);
+            color: var(--accent-gold);
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .view-mode-btn:hover {
+            background: rgba(212, 180, 131, 0.15);
+            border-color: var(--accent-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .view-mode-btn::before {
+            content: '↔';
+            font-size: 0.9rem;
+        }
+
+        .view-mode-btn.expand::before {
+            content: '⇲';
+        }
+
+        .love-paragraph {
+            padding: 0 4rem;
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            line-height: 1.8;
+            color: var(--soft-beige);
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            transition: all 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            font-weight: 300;
+            letter-spacing: 0.3px;
+        }
+
+        .love-paragraph.show {
+            padding: 3.5rem 4rem;
+            max-height: 800px;
+            opacity: 1;
+        }
+
+        .love-paragraph::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+            opacity: 0;
+            transition: opacity 1s ease 0.5s;
+        }
+
+        .love-paragraph.show::before {
+            opacity: 0.6;
+        }
+
+        .love-paragraph span {
+            display: block;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 6rem 2rem;
+            color: var(--soft-beige);
+            font-size: 1.1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 4rem;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        footer::before {
+            content: '✦';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.2rem;
+            color: var(--accent-gold);
+            background: var(--dark-bg);
+            padding: 0 1rem;
+        }
+
+        /* Animations */
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.4;
+                transform: translateX(-50%) scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: translateX(-50%) scale(1.2);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 14rem 1.5rem 8rem;
+            }
+
+            .hero h1 {
+                font-size: 3.2rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .nav-menu {
+                gap: 2rem;
+            }
+
+            .nav-menu a {
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+            }
+
+            .video-section {
+                padding: 0 1.5rem;
+                margin-bottom: 8rem;
+            }
+
+            .love-paragraph {
+                font-size: 1.2rem;
+                padding: 0 2rem;
+                line-height: 1.7;
+            }
+
+            .love-paragraph.show {
+                padding: 2.5rem 2rem;
+            }
+
+            .video-trigger {
+                padding: 3rem 1.5rem 2.2rem;
+                font-size: 1.3rem;
+            }
+
+            .view-mode-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+                min-width: 100px;
+            }
+
+            :root {
+                --video-scale-contain: 0.9;
+                --video-scale-expand: 0.98;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .nav-menu {
+                gap: 1.5rem;
+            }
+
+            .love-paragraph {
+                font-size: 1.1rem;
+                padding: 0 1.5rem;
+                line-height: 1.6;
+            }
+
+            .video-trigger {
+                font-size: 1.2rem;
+            }
+
+            .video-card:hover {
+                transform: translateY(-8px) scale(1.003);
+            }
+
+            .video-controls {
+                opacity: 1;
+                bottom: 15px;
+                right: 15px;
+            }
+
+            .view-mode-btn {
+                padding: 5px 10px;
+                font-size: 0.75rem;
+                min-width: 90px;
+            }
+
+            :root {
+                --video-scale-contain: 0.95;
+                --video-scale-expand: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Canvas Background -->
+    <canvas id="starCanvas"></canvas>
+    <div class="overlay"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <ul class="nav-menu">
+                <li><a href="#love1">Love 1</a></li>
+                <li><a href="#love2">Love 2</a></li>
+                <li><a href="#love3">Love 3</a></li>
+                <li><a href="#love4">Love 4</a></li>
+                <li><a href="#love5">Love 5</a></li>
+                <li><a href="#love6">Love 6</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>My Cosmic Puchki</h1>
+        <p>Among all the stars and galaxies, your love is the constellation that guides me home</p>
+        <span>Scroll through our universe of memories</span>
+    </section>
+
+    <!-- Video Sections -->
+    <section id="love1" class="video-section">
+        <div class="video-card">
+            <div class="video-trigger">Touch the stars… I made this constellation for you ✦</div>
+            <div class="video-wrapper">
+                <div class="video-container">
+                    <video preload="metadata" loop>
+                        <source src="capcut.1.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-controls">
+                    <button class="view-mode-btn" title="Toggle view mode">Fit View</button>
+                </div>
+            </div>
+            <div class="love-paragraph">
+                <span>Every time I look at you, the world feels quieter, like it finally knows where I belong. Your smile has a way of calming the chaos inside me without saying a word. I didn't just fall for you, I slowly found home in you. And somehow, that feels like the safest place I've ever known.</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="love2" class="video-section">
+        <div class="video-card">
+            <div class="video-trigger">Touch the stars… I made this constellation for you ✦</div>
+            <div class="video-wrapper">
+                <div class="video-container">
+                    <video preload="metadata" loop>
+                        <source src="capcut.2.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-controls">
+                    <button class="view-mode-btn" title="Toggle view mode">Fit View</button>
+                </div>
+            </div>
+            <div class="love-paragraph">
+                <span>You exist in my life like a gentle rhythm, steady and comforting. Even on days when I feel lost, the thought of you brings me back to myself. Loving you doesn't feel loud or dramatic, it feels certain. It feels like something I was always meant to have.</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="love3" class="video-section">
+        <div class="video-card">
+            <div class="video-trigger">Touch the stars… I made this constellation for you ✦</div>
+            <div class="video-wrapper">
+                <div class="video-container">
+                    <video preload="metadata" loop>
+                        <source src="capcut.3.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-controls">
+                    <button class="view-mode-btn" title="Toggle view mode">Fit View</button>
+                </div>
+            </div>
+            <div class="love-paragraph">
+                <span>There's a warmth in you that reaches parts of me I never knew were cold. The way you care, the way you understand without asking, it stays with me long after the moment passes. Being with you feels effortless, like breathing. And I never want a life where I don't get to feel that.</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="love4" class="video-section">
+        <div class="video-card">
+            <div class="video-trigger">Touch the stars… I made this constellation for you ✦</div>
+            <div class="video-wrapper">
+                <div class="video-container">
+                    <video preload="metadata" loop>
+                        <source src="capcut.4.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-controls">
+                    <button class="view-mode-btn" title="Toggle view mode">Fit View</button>
+                </div>
+            </div>
+            <div class="love-paragraph">
+                <span>You make the ordinary moments feel meaningful just by being in them. Your presence turns silence into comfort and time into something gentle. I don't love you for grand reasons, I love you for the way you exist. Soft, real, and perfectly yours.</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="love5" class="video-section">
+        <div class="video-card">
+            <div class="video-trigger">Touch the stars… I made this constellation for you ✦</div>
+            <div class="video-wrapper">
+                <div class="video-container">
+                    <video preload="metadata" loop>
+                        <source src="capcut.5.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-controls">
+                    <button class="view-mode-btn" title="Toggle view mode">Fit View</button>
+                </div>
+            </div>
+            <div class="love-paragraph">
+                <span>With you, I don't feel the need to pretend or explain myself. You see me as I am, and somehow that feels enough. Loving you has taught me that peace can be found in another person. And every day, I choose you with the same quiet certainty.</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="love6" class="video-section">
+        <div class="video-card">
+            <div class="video-trigger">Touch the stars… I made this constellation for you ✦</div>
+            <div class="video-wrapper">
+                <div class="video-container">
+                    <video preload="metadata" loop>
+                        <source src="capcut.6.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-controls">
+                    <button class="view-mode-btn" title="Toggle view mode">Fit View</button>
+                </div>
+            </div>
+            <div class="love-paragraph">
+                <span>You are the thought that stays even when everything else fades. In your care, I've learned what it means to feel safe without asking for it. Loving you feels natural, like it was written into me long before I understood it. And if love has a place, it looks a lot like you.</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        Made with stardust and love, only for Puchki ✦
+    </footer>
+
+    <script>
+        // Starfield with Constellations
+        class Starfield {
+            constructor() {
+                this.canvas = document.getElementById('starCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.stars = [];
+                this.mouse = { x: 0, y: 0 };
+                this.connectionDistance = 120;
+                this.starCount = 150;
+                
+                this.init();
+                this.animate();
+                this.bindEvents();
+            }
+            
+            init() {
+                this.resize();
+                
+                for (let i = 0; i < this.starCount; i++) {
+                    this.stars.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        size: Math.random() * 1.5 + 0.5,
+                        speedX: (Math.random() - 0.5) * 0.2,
+                        speedY: (Math.random() - 0.5) * 0.2,
+                        opacity: Math.random() * 0.6 + 0.3,
+                        originalSpeedX: (Math.random() - 0.5) * 0.2,
+                        originalSpeedY: (Math.random() - 0.5) * 0.2,
+                        twinkleSpeed: Math.random() * 0.02 + 0.01,
+                        twinkleOffset: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+            
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+            
+            bindEvents() {
+                window.addEventListener('resize', () => this.resize());
+                
+                let mouseMoveTimeout;
+                window.addEventListener('mousemove', (e) => {
+                    this.mouse.x = e.clientX;
+                    this.mouse.y = e.clientY;
+                    
+                    if (mouseMoveTimeout) clearTimeout(mouseMoveTimeout);
+                    
+                    mouseMoveTimeout = setTimeout(() => {
+                        this.mouse.x = this.canvas.width / 2;
+                        this.mouse.y = this.canvas.height / 2;
+                    }, 2000);
+                });
+                
+                window.addEventListener('touchmove', (e) => {
+                    if (e.touches.length > 0) {
+                        this.mouse.x = e.touches[0].clientX;
+                        this.mouse.y = e.touches[0].clientY;
+                    }
+                });
+            }
+            
+            updateStars() {
+                const attractionRadius = 200;
+                const attractionStrength = 0.01;
+                
+                this.stars.forEach(star => {
+                    const dx = this.mouse.x - star.x;
+                    const dy = this.mouse.y - star.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < attractionRadius) {
+                        const force = (attractionRadius - distance) / attractionRadius;
+                        star.speedX += (dx / distance) * force * attractionStrength;
+                        star.speedY += (dy / distance) * force * attractionStrength;
+                    }
+                    
+                    star.speedX += (star.originalSpeedX - star.speedX) * 0.01;
+                    star.speedY += (star.originalSpeedY - star.speedY) * 0.01;
+                    
+                    star.x += star.speedX;
+                    star.y += star.speedY;
+                    
+                    star.opacity = 0.3 + Math.sin(Date.now() * star.twinkleSpeed + star.twinkleOffset) * 0.3;
+                    
+                    if (star.x < 0) star.x = this.canvas.width;
+                    if (star.x > this.canvas.width) star.x = 0;
+                    if (star.y < 0) star.y = this.canvas.height;
+                    if (star.y > this.canvas.height) star.y = 0;
+                });
+            }
+            
+            drawStars() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                this.drawConstellations();
+                
+                this.stars.forEach(star => {
+                    this.ctx.beginPath();
+                    this.ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                    this.ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                    this.ctx.fill();
+                    
+                    this.ctx.beginPath();
+                    this.ctx.arc(star.x, star.y, star.size * 2, 0, Math.PI * 2);
+                    const gradient = this.ctx.createRadialGradient(
+                        star.x, star.y, star.size,
+                        star.x, star.y, star.size * 2
+                    );
+                    gradient.addColorStop(0, `rgba(255, 255, 255, ${star.opacity * 0.3})`);
+                    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    this.ctx.fillStyle = gradient;
+                    this.ctx.fill();
+                });
+            }
+            
+            drawConstellations() {
+                const connectionDistance = this.mouse.x !== 0 && this.mouse.y !== 0 ? 
+                    this.connectionDistance * 0.8 : this.connectionDistance;
+                
+                for (let i = 0; i < this.stars.length; i++) {
+                    for (let j = i + 1; j < this.stars.length; j++) {
+                        const star1 = this.stars[i];
+                        const star2 = this.stars[j];
+                        
+                        const dx = star1.x - star2.x;
+                        const dy = star1.y - star2.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < connectionDistance) {
+                            const midX = (star1.x + star2.x) / 2;
+                            const midY = (star1.y + star2.y) / 2;
+                            const mouseDx = this.mouse.x - midX;
+                            const mouseDy = this.mouse.y - midY;
+                            const mouseDistance = Math.sqrt(mouseDx * mouseDx + mouseDy * mouseDy);
+                            
+                            let opacity = (1 - distance / connectionDistance) * 0.15;
+                            
+                            if (mouseDistance < 300) {
+                                opacity *= 1.5;
+                            }
+                            
+                            opacity *= (1 - Math.abs(midX - this.canvas.width/2) / (this.canvas.width/2)) * 
+                                      (1 - Math.abs(midY - this.canvas.height/2) / (this.canvas.height/2));
+                            
+                            if (opacity > 0.02) {
+                                this.ctx.beginPath();
+                                this.ctx.moveTo(star1.x, star1.y);
+                                this.ctx.lineTo(star2.x, star2.y);
+                                
+                                if (mouseDistance < 200) {
+                                    this.ctx.strokeStyle = `rgba(212, 180, 131, ${opacity})`;
+                                } else {
+                                    this.ctx.strokeStyle = `rgba(255, 255, 255, ${opacity * 0.7})`;
+                                }
+                                
+                                this.ctx.lineWidth = 0.5;
+                                this.ctx.stroke();
+                            }
+                        }
+                    }
+                }
+            }
+            
+            animate() {
+                this.updateStars();
+                this.drawStars();
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+        
+        // Initialize starfield
+        window.addEventListener('load', () => {
+            new Starfield();
+        });
+    </script>
+
+    <script>
+        // Video View Mode Control
+        function setupVideoControls() {
+            document.querySelectorAll('.view-mode-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const videoContainer = this.closest('.video-wrapper').querySelector('.video-container');
+                    const video = videoContainer.querySelector('video');
+                    
+                    // Toggle expand mode
+                    videoContainer.classList.toggle('expand');
+                    
+                    // Update button text and class
+                    if (videoContainer.classList.contains('expand')) {
+                        this.textContent = 'Original Size';
+                        this.classList.add('expand');
+                    } else {
+                        this.textContent = 'Full View';
+                        this.classList.remove('expand');
+                    }
+                    
+                    // Ensure video continues playing smoothly
+                    if (!video.paused) {
+                        const currentTime = video.currentTime;
+                        const isPlaying = !video.paused;
+                        
+                        // Brief opacity transition to smooth the resize
+                        video.style.opacity = '0.7';
+                        setTimeout(() => {
+                            video.style.opacity = '1';
+                        }, 300);
+                        
+                        // Maintain playback state
+                        if (isPlaying) {
+                            video.play();
+                        }
+                    }
+                });
+            });
+            
+            // Ensure all videos use contain mode by default
+            document.querySelectorAll('video').forEach(video => {
+                video.style.objectFit = 'contain';
+            });
+        }
+        
+        // Navigation scroll
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                
+                this.style.textShadow = '0 0 15px var(--accent-gold)';
+                setTimeout(() => {
+                    this.style.textShadow = '';
+                }, 500);
+                
+                window.scrollTo({
+                    top: targetSection.offsetTop - 120,
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Video playback
+        document.querySelectorAll('.video-trigger').forEach((trigger) => {
+            trigger.addEventListener('click', function() {
+                const videoCard = this.closest('.video-card');
+                const video = videoCard.querySelector('video');
+                const paragraph = videoCard.querySelector('.love-paragraph');
+                const textSpan = paragraph.querySelector('span');
+                
+                this.style.textShadow = '0 0 20px var(--accent-gold)';
+                setTimeout(() => {
+                    this.style.textShadow = '';
+                }, 300);
+                
+                textSpan.style.animation = 'none';
+                void textSpan.offsetWidth;
+                
+                if (video.paused) {
+                    setTimeout(() => {
+                        video.play();
+                        video.classList.add('playing');
+                    }, 200);
+                    
+                    setTimeout(() => {
+                        paragraph.classList.add('show');
+                        textSpan.style.animation = 'fadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                    }, 500);
+                    
+                    document.querySelectorAll('video').forEach(otherVideo => {
+                        if (otherVideo !== video && !otherVideo.paused) {
+                            otherVideo.pause();
+                            otherVideo.classList.remove('playing');
+                            const otherParagraph = otherVideo.closest('.video-card').querySelector('.love-paragraph');
+                            otherParagraph.classList.remove('show');
+                        }
+                    });
+                } else {
+                    video.classList.add('fading');
+                    setTimeout(() => {
+                        video.pause();
+                        video.classList.remove('playing', 'fading');
+                        paragraph.classList.remove('show');
+                    }, 300);
+                }
+            });
+        });
+
+        // Scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, entry.target.dataset.delay || 0);
+                }
+            });
+        }, {
+            threshold: 0.15,
+            rootMargin: '0px 0px -150px 0px'
+        });
+
+        document.querySelectorAll('.video-section').forEach((section, index) => {
+            section.dataset.delay = index * 100;
+            observer.observe(section);
+        });
+
+        // Pause videos on scroll out
+        const videoObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) {
+                    const video = entry.target.querySelector('video');
+                    if (video && !video.paused) {
+                        video.classList.add('fading');
+                        setTimeout(() => {
+                            video.pause();
+                            video.classList.remove('playing', 'fading');
+                            const paragraph = entry.target.querySelector('.love-paragraph');
+                            paragraph.classList.remove('show');
+                        }, 200);
+                    }
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('.video-section').forEach(section => {
+            videoObserver.observe(section);
+        });
+
+        // Dynamic navigation effect
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            const scrollY = window.scrollY;
+            
+            if (scrollY > 100) {
+                nav.style.backdropFilter = 'blur(25px) saturate(200%)';
+                nav.style.backgroundColor = 'rgba(10, 10, 15, 0.95)';
+                nav.style.borderBottomColor = 'rgba(212, 180, 131, 0.15)';
+            } else {
+                nav.style.backdropFilter = 'blur(20px) saturate(180%)';
+                nav.style.backgroundColor = 'rgba(10, 10, 15, 0.85)';
+                nav.style.borderBottomColor = 'rgba(212, 180, 131, 0.1)';
+            }
+        });
+
+        // Initialize video controls
+        document.addEventListener('DOMContentLoaded', setupVideoControls);
+        
+        // Handle window resize - reset to contain mode on mobile for best experience
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                if (window.innerWidth <= 768) {
+                    document.querySelectorAll('.video-container').forEach(container => {
+                        container.classList.remove('expand');
+                    });
+                    document.querySelectorAll('.view-mode-btn').forEach(btn => {
+                        btn.textContent = 'Full View';
+                        btn.classList.remove('expand');
+                    });
+                }
+            }, 250);
+        });
+    </script>
+</body>
+</html>
